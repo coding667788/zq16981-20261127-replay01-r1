@@ -1,0 +1,35 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "double-spend-replica-lag",
+  "sources": ["A", "B"],
+  "credentials": [
+    {
+      "id": "root-onetime",
+      "kind": "root",
+      "scope": ["door-north", "door-south"],
+      "holder": "site-key",
+      "seq": 1001,
+      "gen": 9,
+      "signature_valid": true,
+      "right_id": "right:onetime"
+    }
+  ],
+  "requests": [
+    {"id": "req-a", "required": true},
+    {"id": "req-b", "required": false}
+  ],
+  "events": [
+    {"id": "a-verify", "source": "A", "type": "verify", "request": "req-a", "credential": "root-onetime", "holder": "site-key", "region": "door-north"},
+    {"id": "a-receipt", "source": "A", "type": "persist_receipt", "request": "req-a", "receipt": "rcpt-a", "credential": "root-onetime"},
+    {"id": "a-publish", "source": "A", "type": "publish", "request": "req-a"},
+
+    {"id": "b-verify", "source": "B", "type": "verify", "request": "req-b", "credential": "root-onetime", "holder": "site-key", "region": "door-south"},
+    {"id": "b-receipt", "source": "B", "type": "persist_receipt", "request": "req-b", "receipt": "rcpt-b", "credential": "root-onetime"},
+    {"id": "b-publish", "source": "B", "type": "publish", "request": "req-b"}
+  ],
+  "edges": [],
+  "barriers": [
+    {"id": "b-a-local-receipt-publish", "cost": 1, "kind": "edge", "before": "a-receipt", "after": "a-publish"},
+    {"id": "b-b-local-receipt-publish", "cost": 1, "kind": "edge", "before": "b-receipt", "after": "b-publish"}
+  ]
+}

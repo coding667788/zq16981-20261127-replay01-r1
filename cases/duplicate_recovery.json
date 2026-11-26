@@ -1,0 +1,27 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "duplicate-message-after-recovery",
+  "policy": {"require_durable_transfer_basis": true},
+  "sources": ["A", "B"],
+  "credentials": [
+    {"id": "root-lab", "scope": ["lab"], "holder": "root", "seq": 1, "gen": 1, "signature_valid": true},
+    {"id": "child-lab", "root": "root-lab", "scope": ["lab"], "holder": "alice", "seq": 1, "gen": 1, "signature_valid": true}
+  ],
+  "requests": [{"id": "req-dup", "required": true}],
+  "events": [
+    {"id": "dup-claim", "source": "A", "type": "transfer_claim", "transfer": "t2", "credential": "child-lab", "to_holder": "bob", "scope": ["lab"]},
+    {"id": "dup-send", "source": "A", "type": "send", "message": "msg-dup", "payload_kind": "claim", "transfer": "t2"},
+    {"id": "dup-flush", "source": "A", "type": "persist", "keys": ["claim:t2"]},
+
+    {"id": "dup-recv-1", "source": "B", "type": "receive", "message": "msg-dup", "payload_kind": "claim"},
+    {"id": "dup-crash", "source": "B", "type": "crash"},
+    {"id": "dup-recv-2", "source": "B", "type": "receive", "message": "msg-dup", "payload_kind": "claim"},
+    {"id": "dup-verify", "source": "B", "type": "verify", "request": "req-dup", "credential": "child-lab", "holder": "bob", "region": "lab", "transfer": "t2"},
+    {"id": "dup-receipt", "source": "B", "type": "persist_receipt", "request": "req-dup", "receipt": "rcpt-dup", "credential": "child-lab", "transfer": "t2"},
+    {"id": "dup-publish", "source": "B", "type": "publish", "request": "req-dup"}
+  ],
+  "edges": [],
+  "barriers": [
+    {"id": "b-durable-claim", "cost": 4, "kind": "require_durable", "event": "dup-receipt", "key": "claim:t2", "scope": "global"}
+  ]
+}

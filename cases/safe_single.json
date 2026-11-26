@@ -1,0 +1,28 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "safe-single-node",
+  "sources": ["A"],
+  "credentials": [
+    {
+      "id": "root-door",
+      "kind": "root",
+      "scope": ["door-1"],
+      "holder": "alice",
+      "seq": 7,
+      "gen": 3,
+      "signature_valid": true
+    }
+  ],
+  "requests": [
+    {"id": "req-safe", "required": true}
+  ],
+  "events": [
+    {"id": "e-verify", "source": "A", "type": "verify", "request": "req-safe", "credential": "root-door", "holder": "alice", "region": "door-1"},
+    {"id": "e-receipt", "source": "A", "type": "persist_receipt", "request": "req-safe", "receipt": "rcpt-safe", "credential": "root-door"},
+    {"id": "e-publish", "source": "A", "type": "publish", "request": "req-safe"}
+  ],
+  "edges": [],
+  "barriers": [
+    {"id": "b-redundant-local-order", "cost": 1, "kind": "edge", "before": "e-receipt", "after": "e-publish"}
+  ]
+}

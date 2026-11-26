@@ -1,0 +1,18 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "barrier-deadlock-publish-before-receipt",
+  "sources": ["A"],
+  "credentials": [
+    {"id": "root-x", "scope": ["d1"], "holder": "alice", "signature_valid": true}
+  ],
+  "requests": [{"id": "req-x", "required": true}],
+  "events": [
+    {"id": "x-verify", "source": "A", "type": "verify", "request": "req-x", "credential": "root-x", "holder": "alice", "region": "d1"},
+    {"id": "x-publish", "source": "A", "type": "publish", "request": "req-x"},
+    {"id": "x-receipt", "source": "A", "type": "persist_receipt", "request": "req-x", "receipt": "rcpt-x", "credential": "root-x"}
+  ],
+  "edges": [],
+  "barriers": [
+    {"id": "b-contradictory-receipt-before-publish", "cost": 1, "kind": "edge", "before": "x-receipt", "after": "x-publish"}
+  ]
+}

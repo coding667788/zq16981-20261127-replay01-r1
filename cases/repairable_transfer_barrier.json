@@ -1,0 +1,46 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "volatile-transfer-claim-race",
+  "policy": {"require_durable_transfer_basis": true},
+  "sources": ["A", "B"],
+  "credentials": [
+    {
+      "id": "root-office",
+      "kind": "root",
+      "scope": ["door-a", "door-b"],
+      "holder": "site-key",
+      "seq": 10,
+      "gen": 2,
+      "signature_valid": true
+    },
+    {
+      "id": "child-a",
+      "kind": "child",
+      "root": "root-office",
+      "scope": ["door-a"],
+      "holder": "alice",
+      "seq": 10,
+      "gen": 2,
+      "signature_valid": true
+    }
+  ],
+  "requests": [
+    {"id": "req-transfer", "required": true}
+  ],
+  "events": [
+    {"id": "t-claim", "source": "A", "type": "transfer_claim", "transfer": "t1", "credential": "child-a", "from_holder": "alice", "to_holder": "bob", "scope": ["door-a"]},
+    {"id": "t-send", "source": "A", "type": "send", "message": "msg-claim", "payload_kind": "claim", "transfer": "t1"},
+    {"id": "t-flush", "source": "A", "type": "persist", "keys": ["claim:t1"]},
+
+    {"id": "b-recv", "source": "B", "type": "receive", "message": "msg-claim", "payload_kind": "claim"},
+    {"id": "b-verify", "source": "B", "type": "verify", "request": "req-transfer", "credential": "child-a", "holder": "bob", "region": "door-a", "transfer": "t1"},
+    {"id": "b-receipt", "source": "B", "type": "persist_receipt", "request": "req-transfer", "receipt": "rcpt-t1", "credential": "child-a", "transfer": "t1"},
+    {"id": "b-publish", "source": "B", "type": "publish", "request": "req-transfer"}
+  ],
+  "edges": [],
+  "barriers": [
+    {"id": "b-flush-before-publish", "cost": 1, "kind": "edge", "before": "t-flush", "after": "b-publish"},
+    {"id": "b-global-durable-claim-before-receipt", "cost": 2, "kind": "require_durable", "event": "b-receipt", "key": "claim:t1", "scope": "global"},
+    {"id": "b-flush-before-receipt-edge", "cost": 3, "kind": "edge", "before": "t-flush", "after": "b-receipt"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "invalid-transfer-broadening-success",
+  "sources": ["A"],
+  "credentials": [
+    {"id": "root-doors", "scope": ["door-a"], "holder": "site", "seq": 1, "gen": 1, "signature_valid": true},
+    {"id": "child-door-a", "root": "root-doors", "scope": ["door-a"], "holder": "alice", "seq": 1, "gen": 1, "signature_valid": true}
+  ],
+  "requests": [{"id": "req-bad-transfer", "required": false}],
+  "events": [
+    {"id": "bad-claim", "source": "A", "type": "transfer_claim", "transfer": "tbad", "credential": "child-door-a", "from_holder": "alice", "to_holder": "bob", "scope": ["door-a", "door-b"]},
+    {"id": "bad-verify", "source": "A", "type": "verify", "request": "req-bad-transfer", "credential": "child-door-a", "holder": "bob", "region": "door-b", "transfer": "tbad"},
+    {"id": "bad-receipt", "source": "A", "type": "persist_receipt", "request": "req-bad-transfer", "receipt": "rcpt-bad-transfer", "credential": "child-door-a", "transfer": "tbad", "outcome": "success"},
+    {"id": "bad-publish", "source": "A", "type": "publish", "request": "req-bad-transfer", "outcome": "success"}
+  ],
+  "edges": [],
+  "barriers": [
+    {"id": "b-result-exists", "cost": 1, "kind": "require_durable", "event": "bad-publish", "key": "result:req-bad-transfer", "scope": "local"},
+    {"id": "b-local-order", "cost": 1, "kind": "edge", "before": "bad-receipt", "after": "bad-publish"}
+  ]
+}

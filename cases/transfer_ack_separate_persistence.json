@@ -1,0 +1,23 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "claim-and-ack-persistence-separate",
+  "policy": {"require_durable_transfer_basis": true, "require_durable_ack": true},
+  "sources": ["A", "B"],
+  "credentials": [
+    {"id": "root-meeting", "scope": ["room-7"], "holder": "front-desk", "seq": 42, "gen": 4, "signature_valid": true},
+    {"id": "cred-meeting", "root": "root-meeting", "scope": ["room-7"], "holder": "alice", "seq": 42, "gen": 4, "signature_valid": true}
+  ],
+  "requests": [{"id": "req-ack", "required": true}],
+  "events": [
+    {"id": "ack-claim", "source": "A", "type": "transfer_claim", "transfer": "t7", "credential": "cred-meeting", "from_holder": "alice", "to_holder": "bob", "scope": ["room-7"], "ack_required": true},
+    {"id": "ack-flush-claim", "source": "A", "type": "persist_claim", "transfer": "t7"},
+    {"id": "ack-send-ack", "source": "B", "type": "send", "message": "msg-ack-7", "payload_kind": "ack", "transfer": "t7"},
+    {"id": "ack-recv-ack", "source": "A", "type": "receive", "message": "msg-ack-7", "payload_kind": "ack", "transfer": "t7"},
+    {"id": "ack-flush-ack", "source": "A", "type": "persist_ack", "transfer": "t7"},
+    {"id": "ack-verify", "source": "A", "type": "verify", "request": "req-ack", "credential": "cred-meeting", "holder": "bob", "region": "room-7", "transfer": "t7"},
+    {"id": "ack-receipt", "source": "A", "type": "persist_receipt", "request": "req-ack", "receipt": "rcpt-ack", "credential": "cred-meeting", "transfer": "t7"},
+    {"id": "ack-publish", "source": "A", "type": "publish", "request": "req-ack"}
+  ],
+  "edges": [],
+  "barriers": []
+}

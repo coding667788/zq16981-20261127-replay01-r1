@@ -1,0 +1,13 @@
+{
+  "schema": "credentialfence/input@1",
+  "case_id": "impossible-cycle",
+  "sources": ["A"],
+  "events": [
+    {"id": "first-local", "source": "A", "type": "note"},
+    {"id": "second-local", "source": "A", "type": "note"}
+  ],
+  "edges": [
+    {"before": "second-local", "after": "first-local"}
+  ],
+  "barriers": []
+}
